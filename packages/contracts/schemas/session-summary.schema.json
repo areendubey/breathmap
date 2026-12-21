@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://breathmap.local/schemas/session-summary.schema.json",
+  "title": "BreathMap session summary",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "session_id", "recorded_at", "quality_status", "cycles"],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "session_id": { "type": "string", "minLength": 1 },
+    "recorded_at": { "type": "string", "format": "date-time" },
+    "operator_site_code": { "type": ["string", "null"] },
+    "quality_status": { "type": "string", "enum": ["acceptable", "poor", "incomplete"] },
+    "cycles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["cycle_index", "acoustic_pattern", "confidence"],
+        "properties": {
+          "cycle_index": { "type": "integer", "minimum": 0 },
+          "acoustic_pattern": { "type": ["string", "null"], "enum": ["normal_like", "crackle", "wheeze", "combined", null] },
+          "confidence": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+          "needs_review": { "type": "boolean", "default": false }
+        }
+      }
+    },
+    "model_version": { "type": ["string", "null"] }
+  }
+}
