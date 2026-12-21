@@ -1,7 +1,7 @@
 """Canonical acoustic annotation labels and ICBHI binary-label mapping."""
-from enum import StrEnum
+from enum import Enum
 
-class AcousticClass(StrEnum):
+class AcousticClass(str, Enum):
     NORMAL_LIKE = "normal_like"
     CRACKLE = "crackle"
     WHEEZE = "wheeze"
