@@ -1,0 +1,18 @@
+project:
+  name: BreathMap
+  random_seed: 42
+  label_order: [normal_like, crackle, wheeze, combined]
+audio:
+  target_sample_rate: 4000
+  min_duration_seconds: 2.0
+  max_duration_seconds: 60.0
+features:
+  representation: mfcc
+  n_mfcc: 40
+evaluation:
+  split_unit: subject
+  test_size: 0.20
+  primary_metric: macro_f1
+  report: [balanced_accuracy, macro_f1, per_class_precision, per_class_recall, confusion_matrix]
+inference:
+  confidence_threshold: 0.60
