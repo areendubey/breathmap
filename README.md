@@ -1,61 +1,56 @@
 # BreathMap
 
-**Offline-first respiratory sound acoustic-pattern screening-support prototype.**
+**Offline-capable smartphone-based respiratory sound screening support**  
+Team BitWise · KIIT Hackathon 2027 · Track 1: Healthy & Empowered Villages
 
-BreathMap is a research-stage tool for capturing respiratory audio, checking recording quality, and exploring four acoustic annotation categories: `normal_like`, `crackle`, `wheeze`, and `combined`.
+BreathMap is a smartphone-centred prototype for trained community health workers and authorised primary-healthcare personnel. It guides respiratory-audio capture at documented chest locations, checks recording quality, segments respiratory cycles, and presents cautious acoustic-pattern estimates.
 
-> **Safety boundary:** BreathMap is not a medical device and does not diagnose pneumonia, asthma, COPD, or any other disease. Outputs are acoustic-pattern estimates for research and screening-support workflows only. They must not replace clinical assessment.
+## Product workflow
 
-## Project status
+1. **Capture** — Android phone microphone (initial prototype); compatible contact microphone / digital-stethoscope input may be evaluated later. The app guides the operator through documented chest sites.
+2. **Pre-process** — validate audio, assess noise/quality, filter and segment respiratory cycles.
+3. **On-device inference** — compact CNN classifies eligible cycles into normal-like, crackle, wheeze or combined crackle+wheeze.
+4. **Phone output** — show acoustic pattern, confidence and recording-quality status; request re-recording or professional review when quality/confidence is inadequate.
+5. **Optional sync** — store sessions locally first; synchronise approved summaries to the web dashboard when connectivity is available.
 
-This repository is an engineering scaffold. Dataset ingestion, model training, and on-device inference are not yet validated or clinically evaluated.
+**Core inference is designed to run locally on the phone. Internet access is optional for dashboard synchronisation.**
 
-## Architecture
+## Repository layout
 
-- `src/breathmap/data`: ICBHI metadata parsing, label mapping, subject-level splits.
-- `src/breathmap/audio`: loading, resampling, signal checks, quality assessment.
-- `src/breathmap/features`: MFCC and log-Mel feature interfaces.
-- `src/breathmap/models`: baseline and neural model interfaces.
-- `src/breathmap/evaluation`: subject-independent metrics and reports.
-- `src/breathmap/inference`: prediction contract and safety-aware output.
-- `configs`: explicit experiment configuration.
-- `scripts`: reproducible command-line entry points.
-- `tests`: unit tests for labels, splitting, audio and inference contracts.
+- `apps/mobile-android/` — smartphone capture, chest-site guidance, local session storage and on-device inference integration.
+- `services/api/` — FastAPI service for authenticated, permitted summary synchronisation.
+- `apps/dashboard/` — React + TypeScript web dashboard for permitted session summaries and review information.
+- `ml/` — dataset audit, preprocessing, cycle segmentation, feature extraction, model training, evaluation and model export.
+- `packages/contracts/` — shared API schemas, class ontology and versioned payload contracts.
+- `docs/` — architecture, data governance, recording protocol, API and release documentation.
+- `infra/` — local development and deployment configuration.
+- `tests/` — cross-component and integration test planning.
 
-## Dataset protocol
+## Acoustic label ontology
 
-The initial dataset target is ICBHI 2017. The four-class mapping is derived from the binary crackle/wheeze annotations:
-
-| Crackle | Wheeze | Class |
+| Crackle annotation | Wheeze annotation | BreathMap label |
 |---:|---:|---|
 | 0 | 0 | `normal_like` |
 | 1 | 0 | `crackle` |
 | 0 | 1 | `wheeze` |
 | 1 | 1 | `combined` |
 
-All partitions must be **subject-disjoint**. Never randomly split individual cycles across train/validation/test.
+These are acoustic-pattern labels, not disease diagnoses.
 
-## Quick start
+## Research and validation
 
-Python 3.10–3.12 is the supported target for the initial scaffold.
+ICBHI 2017 is the primary planned annotated benchmark. Coswara is complementary material for respiratory-audio/recording-robustness study and must not be blindly merged into the ICBHI cycle-label task. SPRSound may be used for external evaluation only after explicit ontology and protocol compatibility checks.
 
-```bash
-python -m venv .venv
-# Windows: .venv\\Scripts\\activate
-# Linux/macOS: source .venv/bin/activate
-python -m pip install --upgrade pip
-pip install -e ".[dev]"
-pytest
-```
+All model evaluation must use subject-independent partitions. Report macro-F1, balanced accuracy, per-class precision/recall and confusion matrices. Analyse noise and recording-device variability. Fit learned preprocessing on training data only.
 
-## Development stages
+## Safety and privacy boundary
 
-1. Audit dataset metadata and subject identifiers.
-2. Build and test subject-level split generation.
-3. Implement audio loading, resampling and quality checks.
-4. Implement feature extraction and a transparent baseline.
-5. Train/evaluate with subject-independent metrics.
-6. Add neural models and mobile export only after baseline validation.
-7. Integrate the offline inference interface and user experience.
+BreathMap does **not** diagnose pneumonia, asthma, COPD or any other disease, and does not recommend treatment. It is an experimental acoustic-pattern screening-support prototype for trained personnel, not a substitute for auscultation, clinical judgement or professional examination. Poor-quality or uncertain recordings must be flagged rather than presented as reliable results.
 
-See [docs/](docs/) for protocols and decisions.
+Respiratory audio is sensitive. The initial design keeps core processing local and stores session information locally. Only approved summaries should be synchronised; audio upload must not be enabled by default. Real-world use requires appropriate privacy safeguards, clinical oversight, approvals and validation.
+
+## Current status
+
+The repository contains an initial ML foundation and is being expanded into the complete product monorepo. Components marked scaffold/TODO are not production-ready. No clinical validation or model performance is claimed.
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
