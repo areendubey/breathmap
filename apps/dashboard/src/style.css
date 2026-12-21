@@ -1,0 +1,7 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, system-ui, sans-serif; background: #f3f6f5; color: #17332d; }
+.shell { max-width: 960px; margin: 0 auto; padding: 56px 24px; }
+header { margin-bottom: 32px; } h1 { font-size: clamp(2.4rem, 7vw, 4rem); margin: 8px 0; letter-spacing: -0.05em; }
+.eyebrow { font-size: .75rem; letter-spacing: .14em; font-weight: 700; color: #4b776b; }
+.notice, .panel { background: white; border: 1px solid #dce7e2; border-radius: 18px; padding: 24px; margin: 18px 0; }
+.notice { border-left: 5px solid #4c9a7e; } .muted, footer { color: #688078; } footer { margin-top: 36px; font-size: .85rem; }
